@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#241047">
+  <meta name="description" content="Simule o valor estimado da sua corrida com as tarifas informadas do táxi convencional do Rio de Janeiro.">
+  <title>Táxi Usina | Simulador de Corridas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="poster" id="inicio">
+    <header class="hero-header">
+      <div class="brand-lockup">
+        <div class="brand-name">TÁXI<br><span>USINA</span></div>
+        <div class="brand-emblem" aria-label="Táxi Usina">🚕<small>USINA</small></div>
+      </div>
+      <div class="header-divider" aria-hidden="true"></div>
+      <div class="title-lockup">
+        <p class="main-title">Simulador de Corridas</p>
+        <div class="red-swoosh" aria-hidden="true"></div>
+        <p class="tagline">O táxi do bairro <span>•</span> Porque você é especial!</p>
+      </div>
+      <div class="header-skyline" aria-hidden="true">✦</div>
+    </header>
+
+    <section class="work-area" aria-label="Simulador de corrida">
+      <section class="panel trip-panel">
+        <h1 class="panel-heading"><span class="heading-icon">⌖</span> Calcule sua corrida</h1>
+        <form id="fare-form">
+          <label class="address-field">
+            <span class="field-icon" aria-hidden="true">●</span>
+            <span class="field-content"><span class="field-label">Origem</span><input id="origin" name="origin" type="text" placeholder="Ex.: Rua Santa Carolina, 36" autocomplete="street-address" required></span>
+          </label>
+          <label class="address-field">
+            <span class="field-icon flag-icon" aria-hidden="true">⚑</span>
+            <span class="field-content"><span class="field-label">Destino</span><input id="destination" name="destination" type="text" placeholder="Ex.: Aeroporto Santos Dumont" required></span>
+          </label>
+          <div class="trip-options">
+            <label class="compact-field time-field"><span class="option-label"><span aria-hidden="true">◷</span> Data e horário</span><input id="departure" name="departure" type="datetime-local" required></label>
+            <label class="compact-field tariff-field"><span class="option-label"><span aria-hidden="true">🚕</span> Tarifa</span><select id="tariff" name="tariff"><option value="auto">Automática</option><option value="1">Bandeira 1</option><option value="2">Bandeira 2</option></select></label>
+          </div>
+          <p class="tariff-hint" id="tariff-hint">A tarifa automática considera o horário e domingos. Marque feriado abaixo quando aplicável.</p>
+          <label class="holiday-toggle"><input id="holiday" type="checkbox"><span>É feriado municipal/estadual/nacional</span></label>
+          <div class="extra-options">
+            <label class="compact-field"><span class="option-label">⏱ Espera (minutos)</span><input id="waiting" type="number" min="0" step="1" value="0"></label>
+            <label class="compact-field"><span class="option-label">🧳 Bagagens cobradas</span><input id="baggage" type="number" min="0" step="1" value="0"></label>
+          </div>
+          <p class="small-note">Bagagem só é cobrada quando tiver 60 × 30 cm ou mais e for manuseada pelo motorista. Animais não têm custo adicional.</p>
+          <label class="payment-field"><span class="option-label">Forma de pagamento</span><select id="payment"><option value="pix">Pix</option><option value="cash">Dinheiro</option><option value="other">Cartão ou outra forma</option></select></label>
+          <button class="calculate-button" type="submit"><span aria-hidden="true">▦</span> Calcular corrida</button>
+          <p id="status" class="status-message" role="status" aria-live="polite">Informe sua chave do Google Maps para calcular a rota.</p>
+        </form>
+      </section>
+
+      <section class="panel estimate-panel" aria-labelledby="result-heading">
+        <h2 class="panel-heading" id="result-heading"><span class="heading-icon check-icon">✓</span> Resultado da Estimativa</h2>
+        <div class="result-content" id="result-content" aria-live="polite" aria-atomic="true">
+          <div class="price-row"><span class="result-icon">🚕</span><span class="price-label">Valor estimado da corrida<small>(sem desconto)</small></span><strong class="price-chip" id="gross-total">Aguardando rota</strong></div>
+          <div class="price-row discount-row"><span class="result-icon">◆</span><span class="price-label">Desconto de 20% <small id="discount-method">(Pix ou dinheiro; a partir de R$ 20,80)</small></span><strong class="discount-chip" id="discount-value">—</strong></div>
+          <div class="price-row total-row"><span class="result-icon total-icon">✓</span><span class="price-label">Total estimado</span><strong class="price-chip total-chip" id="final-total">—</strong></div>
+          <div class="route-summary" id="route-summary" hidden></div>
+          <div class="map-frame" id="map-frame" hidden aria-label="Mapa da rota calculada"><div id="map"></div></div>
+          <p class="estimate-disclaimer"><span class="info-icon">i</span><span>Valor estimado, sujeito a alterações por trânsito, espera ou mudanças no percurso. Valor final conforme taxímetro e regras municipais.</span></p>
+          <details class="key-details" id="key-details">
+            <summary>Configurar Google Maps</summary>
+            <p>Insira sua chave de API do Google Maps. Ela ficará salva somente nesta sessão do navegador.</p>
+            <label for="maps-key">Chave de API</label>
+            <div class="key-entry"><input id="maps-key" type="password" autocomplete="off" placeholder="Sua chave do Google Maps"><button id="save-key" type="button">Usar chave</button></div>
+            <small>Não cole sua chave em arquivos públicos. Restrinja-a ao domínio do site e habilite Maps JavaScript API, Directions API e faturamento no Google Cloud.</small>
+          </details>
+        </div>
+      </section>
+    </section>
+
+    <footer class="promo-footer">
+      <div class="taxi-art" aria-hidden="true"><span>🚕</span><small>TÁXI USINA</small></div>
+      <div class="promise"><span class="promise-icon">◷</span><strong>Chegamos<br>no horário</strong></div>
+      <div class="promise"><span class="promise-icon">♢</span><strong>Viagem<br>segura</strong></div>
+      <div class="promise"><span class="promise-icon">🚕</span><strong>Conforto<br>em sua viagem</strong></div>
+      <div class="phone-block"><span>2278-8516 <i>|</i> 2278-8517</span><strong>97022-3987</strong></div>
+    </footer>
+    <div class="checker-strip" aria-hidden="true"></div>
+  </main>
+  <noscript><p class="noscript">Este simulador precisa de JavaScript para calcular a rota.</p></noscript>
+</body>
+</html>
